@@ -17,6 +17,7 @@ Personal collection of browser userscripts (Tampermonkey / Violentmonkey / Scrip
 
 | Script | `@run-at` | How it works |
 |---|---|---|
+| Ant1+ - Better Player | document-idle | Uses a free live-channel source JWT to load locked episodes in Shaka Player (uses `@require` for `shaka-player@4.12.5`) with resume points, hash navigation, track/speed/quality controls, PiP, Media Session, prefetch, theater mode and draggable panel. |
 | Distill - Simulate Tab Visibility | document-start | Redefines `document.hidden`/`visibilityState`, fakes rAF with `setTimeout`, restores originals on the first real `visibilitychange`. |
 | MEGA TV - Episode Navigation | document-idle | `fetch`es the show page (same-origin) to find neighbour episodes; injects buttons + Left/Right keys. Logs with `[mega-prevnext]`. |
 | Narto Drama - Bypass Ads | document-start | Intercepts the premium check and spoofs VIP status. |
@@ -24,7 +25,7 @@ Personal collection of browser userscripts (Tampermonkey / Violentmonkey / Scrip
 | YouTube Playlist AutoPlay | document-start | Polls until player elements exist, then `MutationObserver`s on progress/ended to advance the playlist. |
 | YouTube Remove Important Notifications | document-start | Debounced `MutationObserver` on the notification panel re-sorts items chronologically. |
 
-All use `@grant none` and an IIFE; none use `GM_*`, `unsafeWindow` or `@require`.
+All use `@grant none` and an IIFE; none use `GM_*` or `unsafeWindow` and only `Ant1+ - Better Player` uses `@require` (`shaka-player@4.12.5`).
 
 ## Header rules
 
