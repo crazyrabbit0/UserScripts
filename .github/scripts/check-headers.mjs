@@ -28,7 +28,7 @@ for (const file of files) {
     }
     for (const key of ['downloadURL', 'updateURL']) {
         const url = meta[key]?.[0]
-        if (url && !url.endsWith(`/${encodeURIComponent(file)}`)) errors.push(`${file}: @${key} points to another file`)
+        if (url && !url.endsWith(`/${encodeURIComponent(file)}`) && !url.endsWith(`/${encodeURI(file)}`)) errors.push(`${file}: @${key} points to another file`)
     }
 }
 

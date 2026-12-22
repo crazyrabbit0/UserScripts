@@ -30,7 +30,7 @@ All use `@grant none` and an IIFE; none use `GM_*` or `unsafeWindow` and only `A
 ## Header rules
 
 - Required keys (CI fails without them): `@name`, `@namespace https://github.com/crazyrabbit0`, `@version`, `@description`, `@author CrazyRabbit`, `@match`, `@grant`, `@license GPL-3.0-or-later; http://www.gnu.org/licenses/gpl-3.0.txt`, `@copyright <year>+, CrazyRabbit (https://github.com/crazyrabbit0)`, `@homepageURL`, `@supportURL`, `@downloadURL`, `@updateURL`. Add `@icon` (Google favicon service) too.
-- `@downloadURL`/`@updateURL` are `https://github.com/crazyrabbit0/UserScripts/raw/master/<encodeURIComponent(file name)>`; CI checks they point at their own file. `@supportURL` is the prefilled `issues/new?...&title=<encoded name>%20-%20Issue` link.
+- `@downloadURL`/`@updateURL` are `https://github.com/crazyrabbit0/UserScripts/raw/master/<encodeURIComponent(file name)>` (`raw/refs/heads/master/` and `encodeURI` for `+` also pass); CI checks they point at their own file. `@supportURL` is the prefilled `issues/new?...&title=<encoded name>%20-%20Issue` link.
 - Copy the full template from `CONTRIBUTING.md`; follow the key order of the newest scripts.
 - Header value column differs by age: newer scripts (Distill, MEGA TV, Narto) align values at column 18 (`// @name         `), the YouTube ones at column 21. Match the file you edit; don't realign untouched headers.
 - Code indent also differs (2 spaces in Distill/MEGA TV, 4 elsewhere); keep each file's own style, no repo-wide formatter.

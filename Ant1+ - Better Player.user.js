@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Ant1+ - Better Player
 // @namespace    https://github.com/crazyrabbit0
-// @version      2.15.3
+// @version      2.15.4
 // @description  Plays locked episodes via free-source JWT authorization with hash resume #s2e2, episode/quality/speed/audio/subtitle controls, 10s seek, PiP, Media Session, prefetch, theater mode, draggable panel and fullscreen controls.
 // @author       CrazyRabbit
 // @match        https://watch.antennaplus.gr/*
@@ -11,14 +11,14 @@
 // @copyright    2026+, CrazyRabbit (https://github.com/crazyrabbit0)
 // @homepageURL  https://github.com/crazyrabbit0/UserScripts
 // @supportURL   https://github.com/crazyrabbit0/UserScripts/issues/new?assignees=crazyrabbit0&labels=help+wanted&template=&title=Ant1%2B%20-%20Better%20Player%20-%20Issue
-// @downloadURL  https://github.com/crazyrabbit0/UserScripts/raw/master/Ant1%2B%20-%20Better%20Player.user.js
-// @updateURL    https://github.com/crazyrabbit0/UserScripts/raw/master/Ant1%2B%20-%20Better%20Player.user.js
+// @downloadURL  https://github.com/crazyrabbit0/UserScripts/raw/refs/heads/master/Ant1+%20-%20Better%20Player.user.js
+// @updateURL    https://github.com/crazyrabbit0/UserScripts/raw/refs/heads/master/Ant1+%20-%20Better%20Player.user.js
 // @require      https://cdn.jsdelivr.net/npm/shaka-player@4.12.5/dist/shaka-player.compiled.js
 // @run-at       document-idle
 // @noframes
 // ==/UserScript==
-/* global shaka */
 
+/* global shaka */
 (() => {
   'use strict';
 
