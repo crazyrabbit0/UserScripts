@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Ant1+ - Better Player
 // @namespace    https://github.com/crazyrabbit0
-// @version      2.15.2
+// @version      2.15.3
 // @description  Plays locked episodes via free-source JWT authorization with hash resume #s2e2, episode/quality/speed/audio/subtitle controls, 10s seek, PiP, Media Session, prefetch, theater mode, draggable panel and fullscreen controls.
 // @author       CrazyRabbit
 // @match        https://watch.antennaplus.gr/*
@@ -1492,8 +1492,23 @@
   initEpisodeSelect();
 
   let hashTries = 0;
+  let seasonSwitchRequested = null;
+
+  function findSeasonPicker(season) {
+    const pickers = Array.from(doc.querySelectorAll('app-season-picker-info'));
+    if (!pickers.length) return null;
+    const re = new RegExp('\\b' + season + '\\s*$');
+    return pickers.find(el => {
+      const label = (el.getAttribute && el.getAttribute('aria-label')) || '';
+      const titleEl = el.querySelector && el.querySelector('.season-title');
+      const title = (titleEl && titleEl.textContent) || el.innerText || '';
+      return re.test(label.trim()) || re.test(title.trim());
+    }) || pickers[season - 1] || null;
+  }
+
   function startFromHash(updateHistory = false) {
-    if (!pageWin.location.hash) return;
+    const hash = pageWin.location.hash;
+    if (!hash) return;
     const list = lockedCards();
     if (!list.length) {
       if (hashTries++ < HASH_MAX_RETRIES) {
@@ -1501,15 +1516,35 @@
       }
       return;
     }
-    hashTries = 0;
-    const idx = resolveHashIndex(list, pageWin.location.hash);
+    const idx = resolveHashIndex(list, hash);
     if (idx >= 0) {
+      hashTries = 0;
+      seasonSwitchRequested = null;
       playCardIndex(idx, { updateHistory });
+      return;
     }
+    const sm = String(hash).match(/#s(\d+)e(\d+)/);
+    if (sm) {
+      const targetSeason = parseInt(sm[1], 10);
+      const picker = findSeasonPicker(targetSeason);
+      const isSelected = picker && picker.classList && typeof picker.classList.contains === 'function'
+        ? picker.classList.contains('selected-season')
+        : Boolean(picker && /\bselected-season\b/.test(String(picker.className || '')));
+      if (picker && !isSelected && seasonSwitchRequested !== hash) {
+        seasonSwitchRequested = hash;
+        picker.click();
+      }
+      if (hashTries++ < HASH_MAX_RETRIES) {
+        setTimeout(() => startFromHash(updateHistory), HASH_RETRY_MS);
+        return;
+      }
+    }
+    hashTries = 0;
   }
 
   pageWin.addEventListener('popstate', () => {
     hashTries = 0;
+    seasonSwitchRequested = null;
     startFromHash(false);
   });
   setTimeout(() => startFromHash(false), 500);
