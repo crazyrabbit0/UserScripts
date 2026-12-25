@@ -42,9 +42,10 @@ The CI check (`.github/scripts/check-headers.mjs`) fails when a required key is 
 4. Run the checks locally before opening the pull request:
 
 ```sh
-npm install --no-save --no-package-lock eslint@9 @eslint/js@9 globals@16
+npm install --no-save --no-package-lock eslint@9 @eslint/js@9 globals@16 jsdom@26
 npx eslint "*.user.js"
 node .github/scripts/check-headers.mjs
+node --test --test-timeout=120000 "tests/*.test.mjs"
 ```
 
 ## License

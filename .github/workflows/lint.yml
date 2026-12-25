@@ -16,6 +16,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: npm install --no-save --no-package-lock eslint@9 @eslint/js@9 globals@16
+      - run: npm install --no-save --no-package-lock eslint@9 @eslint/js@9 globals@16 jsdom@26
       - run: npx eslint "*.user.js"
       - run: node .github/scripts/check-headers.mjs
+      - run: node --test --test-timeout=120000 "tests/*.test.mjs"
