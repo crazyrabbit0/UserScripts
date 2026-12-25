@@ -51,7 +51,7 @@ All use `@grant none` and an IIFE; none use `GM_*` or `unsafeWindow` and only `A
 - **A new script must be imported once on each site** (account `crazyrabbit0` on both):
   - Greasy Fork: `https://greasyfork.org/en/import`, paste the raw GitHub URL, language JavaScript, sync type Automatic.
   - OpenUserJS: `https://openuserjs.org/user/add/scripts` → Import Script from GitHub → `crazyrabbit0/UserScripts` → Import on the file. Page URL is `https://openuserjs.org/scripts/crazyrabbit0/<name with spaces as _>`.
-  - Both need the user's login: drive the user's own Chrome with the `browserskill` skill (signed in to both sites as of 2026-11-06), or a Playwright window where the user signs in (see the `headed-login` skill).
+  - Both need the user's login: drive the user's own Chrome with the `browse` skill, or a Playwright window where the user signs in (see the `headed-login` skill).
 - Then add both links to the script's README row.
 
 ## Gotchas
