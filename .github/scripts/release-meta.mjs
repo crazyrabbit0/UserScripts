@@ -32,17 +32,19 @@ export function buildReleaseInfo({ scripts, changedSet, prevVersions, date, sha,
 
     const lines = []
     if (changed.length) {
-        const summary = changed.map((s) => {
+        lines.push('### Updated', '')
+        for (const s of changed) {
             const prev = prevVersions.get(s.file)
-            return prev && prev !== s.version ? `**${s.name}** \`${prev}\` → \`${s.version}\`` : `**${s.name}** \`${s.version}\``
-        })
-        lines.push(`Updated: ${summary.join(', ')}`, '')
+            const ver = prev && prev !== s.version ? `\`${prev}\` → \`${s.version}\`` : `\`${s.version}\``
+            lines.push(`- **${s.name}** ${ver}`)
+        }
+        lines.push('')
     }
-    lines.push('| Script | Version | Asset |', '|---|---|---|')
+    lines.push('| Script | Version | Status | Install |', '|---|---|---|---|')
     for (const s of scripts) {
-        const label = changedSet.has(s.file) ? `${s.name} *(updated)*` : s.name
+        const status = changedSet.has(s.file) ? 'Updated' : 'Unchanged'
         const assetUrl = `https://github.com/${repo}/releases/download/${tag}/${s.slug}`
-        lines.push(`| ${label} | ${s.version} | [\`${s.slug}\`](${assetUrl}) |`)
+        lines.push(`| ${s.name} | ${s.version} | ${status} | [Install](${assetUrl}) |`)
     }
     return { tag, title, body: `${lines.join('\n')}\n` }
 }

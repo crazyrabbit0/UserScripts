@@ -36,10 +36,10 @@ test('buildReleaseInfo creates date-sha tag, versioned title and asset table', (
   })
   assert.equal(one.tag, '2026.12.28-1234567')
   assert.equal(one.title, '2026-12-28 — Ant1+ - Better Player 2.15.5')
-  assert.match(one.body, /`2\.15\.4` → `2\.15\.5`/)
-  assert.match(one.body, /Ant1\+ - Better Player \*\(updated\)\*/)
-  assert.match(one.body, /releases\/download\/2026\.12\.28-1234567\/ant1-better-player\.user\.js/)
-  assert.match(one.body, /\| MEGA TV - Episode Navigation \| 1\.4 \|/)
+  assert.match(one.body, /^### Updated\n\n- \*\*Ant1\+ - Better Player\*\* `2\.15\.4` → `2\.15\.5`\n\n/)
+  assert.match(one.body, /\| Script \| Version \| Status \| Install \|\n\|---\|---\|---\|---\|/)
+  assert.match(one.body, /\| Ant1\+ - Better Player \| 2\.15\.5 \| Updated \| \[Install\]\(https:\/\/github\.com\/crazyrabbit0\/UserScripts\/releases\/download\/2026\.12\.28-1234567\/ant1-better-player\.user\.js\) \|/)
+  assert.match(one.body, /\| MEGA TV - Episode Navigation \| 1\.4 \| Unchanged \| \[Install\]\(https:\/\/github\.com\/crazyrabbit0\/UserScripts\/releases\/download\/2026\.12\.28-1234567\/mega-tv-episode-navigation\.user\.js\) \|/)
 
   const many = buildReleaseInfo({
     scripts: [...scripts,
@@ -52,6 +52,7 @@ test('buildReleaseInfo creates date-sha tag, versioned title and asset table', (
     sha: 'abcdef0123456',
   })
   assert.equal(many.title, '2026-12-28 — 4 scripts updated')
+  assert.match(many.body, /- \*\*Ant1\+ - Better Player\*\* `2\.15\.5`\n- \*\*MEGA TV - Episode Navigation\*\* `1\.4`\n- \*\*A\*\* `1\.0`\n- \*\*B\*\* `1\.0`\n/)
 })
 
 function runHeaderCheck(dir) {
