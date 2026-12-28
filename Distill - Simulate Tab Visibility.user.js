@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Distill - Simulate Tab Visibility
 // @namespace    https://github.com/crazyrabbit0
-// @version      1.2.0
+// @version      1.2.1
 // @description  Lets pages that only load in a visible tab also load in background tabs, e.g. Distill Web Monitor checks. Fakes tab visibility, animation frames and observers, and switches itself off once you view the tab.
 // @author       CrazyRabbit
 // @match        https://store.steampowered.com/news/*
@@ -13,7 +13,7 @@
 // @copyright    2026+, CrazyRabbit (https://github.com/crazyrabbit0)
 // @homepageURL  https://github.com/crazyrabbit0/UserScripts
 // @supportURL   https://github.com/crazyrabbit0/UserScripts/issues/new?assignees=crazyrabbit0&labels=help+wanted&template=&title=Distill%20-%20Simulate%20Tab%20Visibility%20-%20Issue
-// @downloadURL  https://github.com/crazyrabbit0/UserScripts/raw/master/Distill%20-%20Simulate%20Tab%20Visibility.user.js
+// @downloadURL  https://github.com/crazyrabbit0/UserScripts/releases/latest/download/distill-simulate-tab-visibility.user.js
 // @updateURL    https://github.com/crazyrabbit0/UserScripts/raw/master/Distill%20-%20Simulate%20Tab%20Visibility.user.js
 // @run-at       document-start
 // @early-start

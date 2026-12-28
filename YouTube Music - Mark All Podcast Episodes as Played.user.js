@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name            YouTube Music - Mark All Podcast Episodes as Played
 // @namespace       https://github.com/crazyrabbit0
-// @version         1.0
+// @version         1.1
 // @description     Adds a button to mark all unplayed podcast episodes on the current page as played.
 // @author          CrazyRabbit
 // @match           https://music.youtube.com/*
@@ -11,7 +11,7 @@
 // @copyright       2023+, CrazyRabbit (https://github.com/crazyrabbit0)
 // @homepageURL     https://github.com/crazyrabbit0/UserScripts
 // @supportURL      https://github.com/crazyrabbit0/UserScripts/issues/new?assignees=crazyrabbit0&labels=help+wanted&template=&title=YouTube%20Music%20-%20Mark%20All%20Podcast%20Episodes%20as%20Played%20-%20Issue
-// @downloadURL     https://github.com/crazyrabbit0/UserScripts/raw/master/YouTube%20Music%20-%20Mark%20All%20Podcast%20Episodes%20as%20Played.user.js
+// @downloadURL     https://github.com/crazyrabbit0/UserScripts/releases/latest/download/youtube-music-mark-all-podcast-episodes-as-played.user.js
 // @updateURL       https://github.com/crazyrabbit0/UserScripts/raw/master/YouTube%20Music%20-%20Mark%20All%20Podcast%20Episodes%20as%20Played.user.js
 // @run-at          document-start
 // @noframes

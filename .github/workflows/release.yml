@@ -1,0 +1,49 @@
+name: Release
+
+on:
+  push:
+    branches: [master]
+    paths:
+      - '*.user.js'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-master
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save --no-package-lock eslint@9 @eslint/js@9 globals@16 jsdom@26
+      - run: npx eslint "*.user.js"
+      - run: node .github/scripts/check-headers.mjs
+      - run: node --test --test-timeout=120000 "tests/*.test.mjs"
+      - name: Prepare release assets and notes
+        id: prep
+        env:
+          GITHUB_BEFORE: ${{ github.event.before }}
+        run: node .github/scripts/prepare-release.mjs
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "${{ steps.prep.outputs.tag }}" >/dev/null 2>&1; then
+            echo "Release ${{ steps.prep.outputs.tag }} already exists."
+            exit 0
+          fi
+          gh release create "${{ steps.prep.outputs.tag }}" \
+            "${{ steps.prep.outputs.assets_dir }}"/*.user.js \
+            --target "${{ github.sha }}" \
+            --title "${{ steps.prep.outputs.title }}" \
+            --notes-file "${{ steps.prep.outputs.body_file }}" \
+            --latest

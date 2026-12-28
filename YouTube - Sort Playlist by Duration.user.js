@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         YouTube - Sort Playlist by Duration
 // @namespace    https://github.com/crazyrabbit0
-// @version      1.4
+// @version      1.5
 // @description  Sorts a playlist by video duration or time left and saves the new order, with Undo, on playlist pages and next to a playing video. Playlists you cannot reorder are sorted on the page only
 // @author       CrazyRabbit
 // @match        https://www.youtube.com/*
@@ -11,7 +11,7 @@
 // @copyright    2026+, CrazyRabbit (https://github.com/crazyrabbit0)
 // @homepageURL  https://github.com/crazyrabbit0/UserScripts
 // @supportURL   https://github.com/crazyrabbit0/UserScripts/issues/new?assignees=crazyrabbit0&labels=help+wanted&template=&title=YouTube%20-%20Sort%20Playlist%20by%20Duration%20-%20Issue
-// @downloadURL  https://github.com/crazyrabbit0/UserScripts/raw/master/YouTube%20-%20Sort%20Playlist%20by%20Duration.user.js
+// @downloadURL  https://github.com/crazyrabbit0/UserScripts/releases/latest/download/youtube-sort-playlist-by-duration.user.js
 // @updateURL    https://github.com/crazyrabbit0/UserScripts/raw/master/YouTube%20-%20Sort%20Playlist%20by%20Duration.user.js
 // @run-at       document-idle
 // @noframes

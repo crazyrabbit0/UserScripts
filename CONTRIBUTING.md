@@ -26,13 +26,13 @@ Every script's `==UserScript==` block contains these keys, in this order where t
 // @copyright    <year>+, CrazyRabbit (https://github.com/crazyrabbit0)
 // @homepageURL  https://github.com/crazyrabbit0/UserScripts
 // @supportURL   https://github.com/crazyrabbit0/UserScripts/issues/new?assignees=crazyrabbit0&labels=help+wanted&template=&title=<URL-encoded name>%20-%20Issue
-// @downloadURL  https://github.com/crazyrabbit0/UserScripts/raw/master/<URL-encoded file name>
+// @downloadURL  https://github.com/crazyrabbit0/UserScripts/releases/latest/download/<slug>.user.js
 // @updateURL    https://github.com/crazyrabbit0/UserScripts/raw/master/<URL-encoded file name>
 // @run-at       document-start
 // ==/UserScript==
 ```
 
-The CI check (`.github/scripts/check-headers.mjs`) fails when a required key is missing, `@name` does not match the file name, or `@downloadURL`/`@updateURL` point to a different file.
+The CI check (`.github/scripts/check-headers.mjs`) fails when a required key is missing, `@name` does not match the file name, `@downloadURL` does not match `releases/latest/download/<slug>.user.js` (lowercase hyphenated file name) or `@updateURL` does not point to the script's raw GitHub URL.
 
 ## Changing a script
 

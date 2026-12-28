@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         MEGA TV - Episode Navigation
 // @namespace    https://github.com/crazyrabbit0
-// @version      1.3
+// @version      1.4
 // @description  Prev/Next top-right next to Επιστροφή, same bar style + arrow keys
 // @author       CrazyRabbit
 // @match        https://www.megatv.com/tvshows/*
@@ -13,7 +13,7 @@
 // @copyright    2026+, CrazyRabbit (https://github.com/crazyrabbit0)
 // @homepageURL  https://github.com/crazyrabbit0/UserScripts
 // @supportURL   https://github.com/crazyrabbit0/UserScripts/issues/new?assignees=crazyrabbit0&labels=help+wanted&template=&title=MEGA%20TV%20-%20Episode%20Navigation%20-%20Issue
-// @downloadURL  https://github.com/crazyrabbit0/UserScripts/raw/master/MEGA%20TV%20-%20Episode%20Navigation.user.js
+// @downloadURL  https://github.com/crazyrabbit0/UserScripts/releases/latest/download/mega-tv-episode-navigation.user.js
 // @updateURL    https://github.com/crazyrabbit0/UserScripts/raw/master/MEGA%20TV%20-%20Episode%20Navigation.user.js
 // @run-at       document-idle
 // ==/UserScript==

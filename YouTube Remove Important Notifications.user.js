@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name            YouTube Remove Important Notifications
 // @namespace       https://github.com/crazyrabbit0
-// @version         1.0
+// @version         1.1
 // @description     Sorts all notifications chronologically and hides section titles & borders.
 // @author          CrazyRabbit
 // @match           http://*.youtube.com/*
@@ -12,7 +12,7 @@
 // @copyright       2023+, CrazyRabbit (https://github.com/crazyrabbit0)
 // @homepageURL     https://github.com/crazyrabbit0/UserScripts
 // @supportURL      https://github.com/crazyrabbit0/UserScripts/issues/new?assignees=crazyrabbit0&labels=help+wanted&template=&title=YouTube%20Remove%20Important%20Notifications%20-%20Issue
-// @downloadURL     https://github.com/crazyrabbit0/UserScripts/raw/master/YouTube%20Remove%20Important%20Notifications.user.js
+// @downloadURL     https://github.com/crazyrabbit0/UserScripts/releases/latest/download/youtube-remove-important-notifications.user.js
 // @updateURL       https://github.com/crazyrabbit0/UserScripts/raw/master/YouTube%20Remove%20Important%20Notifications.user.js
 // @run-at          document-start
 // @noframes

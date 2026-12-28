@@ -9,7 +9,8 @@ Personal collection of browser userscripts (Tampermonkey / Violentmonkey / Scrip
 - `<Site> - <Feature>.user.js` at the root: one self-contained script per file, installed exactly as committed. `@name` equals the file name without `.user.js`.
 - `README.md`: scripts table (version, sites, description, Install · Greasy Fork · OpenUserJS links). `CONTRIBUTING.md`: header template and change checklist.
 - `.github/workflows/lint.yml`: on push to `master` and PRs, runs ESLint (`eslint.config.mjs`, browser + greasemonkey globals, `no-unused-vars` is a warning), `.github/scripts/check-headers.mjs` and the tests.
-- `tests/<script>.test.mjs`: `node:test` + jsdom tests that load the committed script into a simulated page. Only YouTube - Sort Playlist by Duration has them.
+- `.github/workflows/release.yml`: on push to `master` touching `*.user.js` (or manual dispatch), creates a `YYYY.MM.DD-<shortSha>` GitHub Release marked **Latest** with all scripts uploaded as lowercase hyphenated `.user.js` assets (`.github/scripts/release-meta.mjs` and `prepare-release.mjs`) so `releases/latest/download/<slug>.user.js` stays current and preserves old release download counts.
+- `tests/<script>.test.mjs`: `node:test` + jsdom tests that load the committed script into a simulated page, plus `tests/release-tooling.test.mjs` for release slugs, notes and header validation.
 - `.github/ISSUE_TEMPLATE/`: bug form (dropdown lists every script by name) and feature form; blank issues stay enabled for the scripts' `@supportURL` links.
 - `.gitattributes` forces LF; `.gitignore` covers `.vscode` and `.omo/`.
 - Flat repo: no `package.json`, no subdirectory AGENTS.md. Verification is ESLint, the header check, the tests and a manual run in a userscript manager on the matched site.
@@ -32,7 +33,7 @@ All use `@grant none` and an IIFE; none use `GM_*` or `unsafeWindow` and only `A
 ## Header rules
 
 - Required keys (CI fails without them): `@name`, `@namespace https://github.com/crazyrabbit0`, `@version`, `@description`, `@author CrazyRabbit`, `@match`, `@grant`, `@license GPL-3.0-or-later; http://www.gnu.org/licenses/gpl-3.0.txt`, `@copyright <year>+, CrazyRabbit (https://github.com/crazyrabbit0)`, `@homepageURL`, `@supportURL`, `@downloadURL`, `@updateURL`. Add `@icon` (Google favicon service) too.
-- `@downloadURL`/`@updateURL` are `https://github.com/crazyrabbit0/UserScripts/raw/master/<encodeURIComponent(file name)>` (`raw/refs/heads/master/` and `encodeURI` for `+` also pass); CI checks they point at their own file. `@supportURL` is the prefilled `issues/new?...&title=<encoded name>%20-%20Issue` link.
+- `@downloadURL` is `https://github.com/crazyrabbit0/UserScripts/releases/latest/download/<slug>.user.js` (using `slugForScript` from `.github/scripts/release-meta.mjs`: lowercase ASCII hyphenated stem, avoiding GitHub dot-rewriting of spaces and `+`) so fresh installs and version bumps count as GitHub Release downloads. `@updateURL` stays on `https://github.com/crazyrabbit0/UserScripts/raw/master/<encodeURIComponent(file name)>` (`raw/refs/heads/master/` and `encodeURI` for `+` also pass) so polling for version checks does not inflate release download counts. `@supportURL` is the prefilled `issues/new?...&title=<encoded name>%20-%20Issue` link.
 - Copy the full template from `CONTRIBUTING.md`; follow the key order of the newest scripts.
 - Header value column differs by age: newer scripts (Distill, MEGA TV, Narto) align values at column 18 (`// @name         `), the YouTube ones at column 21. Match the file you edit; don't realign untouched headers.
 - Code indent also differs (2 spaces in Distill/MEGA TV, 4 elsewhere); keep each file's own style, no repo-wide formatter.
@@ -59,6 +60,9 @@ All use `@grant none` and an IIFE; none use `GM_*` or `unsafeWindow` and only `A
 - `@description` may contain non-ASCII (Greek in the MEGA TV script); edit with the Edit/Write tools, not PowerShell 5 string handling, which mangles BOM-less UTF-8.
 - Working-tree `.user.js` files may show `w/crlf` (`core.autocrlf=true`) while the index is LF; `.gitattributes` normalizes on add, so `git ls-files --eol` must show `i/lf` before committing.
 - `check-headers.mjs` reads only the first value of each key and only `.user.js` files in the repo root; a script in a subfolder is silently skipped.
+- Updating `@downloadURL` / `@updateURL` on an already-published script needs a `@version` bump so existing installs pull the new URLs; never upload with `--clobber` to an existing release tag, or GitHub resets that asset's `download_count` to `0`.
+- `release.yml` runs on push to `master` when `*.user.js` changes and attaches every script (not only changed ones) under its slug because GitHub's `/releases/latest/download/` only serves assets from the single Latest release.
+- Sum cumulative GitHub downloads across all releases with `gh api repos/crazyrabbit0/UserScripts/releases --paginate`.
 - The global `one-line-comments` plugin exempts `*.user.js`, since userscript headers are stacked `// @key` lines by design.
 - YouTube renders Watch Later rows as `ytd-playlist-video-renderer` but public playlists as `yt-lockup-view-model` without a `setVideoId`, so a public playlist cannot stand in for a reorderable one in a test.
 - In a fresh Playwright profile, open a YouTube playlist page and reject cookies there before a `/watch` page: the consent dialog on `/watch` leaves a backdrop that blocks every click.

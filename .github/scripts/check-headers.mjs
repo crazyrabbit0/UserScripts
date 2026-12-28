@@ -1,4 +1,5 @@
 import { readdirSync, readFileSync } from 'node:fs'
+import { parseHeader, REPO, slugForScript } from './release-meta.mjs'
 
 const REQUIRED = [
     'name', 'namespace', 'version', 'description', 'author', 'match', 'grant',
@@ -10,14 +11,10 @@ const errors = []
 
 for (const file of files) {
     const text = readFileSync(file, 'utf8')
-    const block = text.match(/\/\/ ==UserScript==([\s\S]*?)\/\/ ==\/UserScript==/)
-    if (!block) {
+    const meta = parseHeader(text)
+    if (!meta) {
         errors.push(`${file}: no ==UserScript== block`)
         continue
-    }
-    const meta = {}
-    for (const [, key, value] of block[1].matchAll(/^\/\/ @(\S+)[ \t]*(.*)$/gm)) {
-        ;(meta[key] ??= []).push(value.trim())
     }
     for (const key of REQUIRED) {
         if (!meta[key]?.[0]) errors.push(`${file}: missing @${key}`)
@@ -26,9 +23,16 @@ for (const file of files) {
     if (meta.name && meta.name[0] !== expectedName) {
         errors.push(`${file}: @name "${meta.name[0]}" does not match the file name`)
     }
-    for (const key of ['downloadURL', 'updateURL']) {
-        const url = meta[key]?.[0]
-        if (url && !url.endsWith(`/${encodeURIComponent(file)}`) && !url.endsWith(`/${encodeURI(file)}`)) errors.push(`${file}: @${key} points to another file`)
+    const expectedDownload = `https://github.com/${REPO}/releases/latest/download/${slugForScript(file)}`
+    if (meta.downloadURL?.[0] && meta.downloadURL[0] !== expectedDownload) {
+        errors.push(`${file}: @downloadURL must be "${expectedDownload}"`)
+    }
+    const updateUrl = meta.updateURL?.[0]
+    if (updateUrl && !updateUrl.endsWith(`/${encodeURIComponent(file)}`) && !updateUrl.endsWith(`/${encodeURI(file)}`)) {
+        errors.push(`${file}: @updateURL points to another file`)
+    }
+    if (updateUrl && !updateUrl.includes('/raw/')) {
+        errors.push(`${file}: @updateURL must point to a raw GitHub URL`)
     }
 }
 

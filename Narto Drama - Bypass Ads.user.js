@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Narto Drama - Bypass Ads
 // @namespace    https://github.com/crazyrabbit0
-// @version      1.0
+// @version      1.1
 // @description  Bypass the 6-ad time gate by spoofing premium status
 // @author       CrazyRabbit
 // @match        https://*.narto-drama.com/detail/watch/*
@@ -12,7 +12,7 @@
 // @homepage     https://github.com/crazyrabbit0/UserScripts
 // @homepageURL  https://github.com/crazyrabbit0/UserScripts
 // @supportURL   https://github.com/crazyrabbit0/UserScripts/issues/new?assignees=crazyrabbit0&labels=help+wanted&template=&title=Narto%20Drama%20-%20Bypass%20Ads%20-%20Issue
-// @downloadURL  https://github.com/crazyrabbit0/UserScripts/raw/refs/heads/master/Narto%20Drama%20-%20Bypass%20Ads.user.js
+// @downloadURL  https://github.com/crazyrabbit0/UserScripts/releases/latest/download/narto-drama-bypass-ads.user.js
 // @updateURL    https://github.com/crazyrabbit0/UserScripts/raw/refs/heads/master/Narto%20Drama%20-%20Bypass%20Ads.user.js
 // @run-at       document-start
 // @noframes
