@@ -16,10 +16,9 @@ export function parseHeader(text) {
     return meta
 }
 
-export function buildReleaseInfo({ scripts, changedSet, prevVersions, date, time, sha, repo = REPO }) {
-    const shortSha = sha.slice(0, 7)
+export function buildReleaseInfo({ scripts, changedSet, prevVersions, date, time, repo = REPO }) {
     const [year, month, day] = date.split('-').map(Number)
-    const tag = `${year}.${month}.${day}-t${time.replace(/:/g, '')}-${shortSha}`
+    const tag = `${year}.${month}.${day}-t${time.replace(/:/g, '')}`
     const changed = scripts.filter((s) => changedSet.has(s.file))
 
     let title

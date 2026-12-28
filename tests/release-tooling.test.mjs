@@ -33,14 +33,13 @@ test('buildReleaseInfo creates time-ordered tag, versioned title and asset table
     prevVersions: new Map([['Ant1+ - Better Player.user.js', '2.15.4']]),
     date: '2026-12-28',
     time: '11:18:54',
-    sha: '1234567abcdef',
   })
-  assert.equal(one.tag, '2026.12.28-t111854-1234567')
+  assert.equal(one.tag, '2026.12.28-t111854')
   assert.equal(one.title, '2026-12-28 — Ant1+ - Better Player 2.15.5')
   assert.match(one.body, /^### Updated\n\n- \*\*Ant1\+ - Better Player\*\* `2\.15\.4` → `2\.15\.5`\n\n/)
   assert.match(one.body, /\| Script \| Version \| Status \| Install \|\n\|---\|---\|---\|---\|/)
-  assert.match(one.body, /\| Ant1\+ - Better Player \| 2\.15\.5 \| Updated \| \[Install\]\(https:\/\/github\.com\/crazyrabbit0\/UserScripts\/releases\/download\/2026\.12\.28-t111854-1234567\/ant1-better-player\.user\.js\) \|/)
-  assert.match(one.body, /\| MEGA TV - Episode Navigation \| 1\.4 \| Unchanged \| \[Install\]\(https:\/\/github\.com\/crazyrabbit0\/UserScripts\/releases\/download\/2026\.12\.28-t111854-1234567\/mega-tv-episode-navigation\.user\.js\) \|/)
+  assert.match(one.body, /\| Ant1\+ - Better Player \| 2\.15\.5 \| Updated \| \[Install\]\(https:\/\/github\.com\/crazyrabbit0\/UserScripts\/releases\/download\/2026\.12\.28-t111854\/ant1-better-player\.user\.js\) \|/)
+  assert.match(one.body, /\| MEGA TV - Episode Navigation \| 1\.4 \| Unchanged \| \[Install\]\(https:\/\/github\.com\/crazyrabbit0\/UserScripts\/releases\/download\/2026\.12\.28-t111854\/mega-tv-episode-navigation\.user\.js\) \|/)
 
   const many = buildReleaseInfo({
     scripts: [...scripts,
@@ -51,7 +50,6 @@ test('buildReleaseInfo creates time-ordered tag, versioned title and asset table
     prevVersions: new Map(),
     date: '2026-12-28',
     time: '11:18:54',
-    sha: 'abcdef0123456',
   })
   assert.equal(many.title, '2026-12-28 — 4 scripts updated')
   assert.match(many.body, /- \*\*Ant1\+ - Better Player\*\* `2\.15\.5`\n- \*\*MEGA TV - Episode Navigation\*\* `1\.4`\n- \*\*A\*\* `1\.0`\n- \*\*B\*\* `1\.0`\n/)
@@ -84,14 +82,15 @@ function compareSemver(a, b) {
 
 test('release tags sort newer above older same-day and string-only tags', () => {
   const base = { scripts: [], changedSet: new Set(), prevVersions: new Map() }
-  const current = buildReleaseInfo({ ...base, date: '2026-12-28', time: '11:18:54', sha: '91cbfe7abcdef' }).tag
-  const later = buildReleaseInfo({ ...base, date: '2026-12-28', time: '11:45:00', sha: 'abcdef0123456' }).tag
-  const january = buildReleaseInfo({ ...base, date: '2027-01-05', time: '09:05:03', sha: 'abcdef0123456' }).tag
-  assert.equal(current, '2026.12.28-t111854-91cbfe7')
-  assert.equal(later, '2026.12.28-t114500-abcdef0')
-  assert.equal(january, '2027.1.5-t090503-abcdef0')
+  const current = buildReleaseInfo({ ...base, date: '2026-12-28', time: '11:18:54' }).tag
+  const later = buildReleaseInfo({ ...base, date: '2026-12-28', time: '11:45:00' }).tag
+  const january = buildReleaseInfo({ ...base, date: '2027-01-05', time: '09:05:03' }).tag
+  assert.equal(current, '2026.12.28-t111854')
+  assert.equal(later, '2026.12.28-t114500')
+  assert.equal(january, '2027.1.5-t090503')
   assert.ok(compareSemver(current, '2026.12.28-fad9cc9') > 0)
   assert.ok(compareSemver(current, '2026.12.28-91cbfe7') > 0)
+  assert.ok(compareSemver(later, '2026.12.28-t114309-cd41671') > 0)
   assert.ok(compareSemver(later, current) > 0)
   assert.ok(compareSemver(january, later) > 0)
 })

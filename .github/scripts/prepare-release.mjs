@@ -56,7 +56,7 @@ for (const file of changedSet) {
     if (prev) prevVersions.set(file, prev)
 }
 
-const { tag, title, body } = buildReleaseInfo({ scripts, changedSet, prevVersions, date, time, sha, repo })
+const { tag, title, body } = buildReleaseInfo({ scripts, changedSet, prevVersions, date, time, repo })
 
 rmSync(OUT_DIR, { recursive: true, force: true })
 mkdirSync(OUT_DIR, { recursive: true })
