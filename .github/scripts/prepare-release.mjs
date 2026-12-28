@@ -35,7 +35,9 @@ function getPrevVersion(before, sha, file) {
 
 const sha = process.env.GITHUB_SHA || git(['rev-parse', 'HEAD'])
 const before = process.env.GITHUB_BEFORE || ''
-const date = new Date().toISOString().slice(0, 10)
+const stamp = new Date().toISOString()
+const date = stamp.slice(0, 10)
+const time = stamp.slice(11, 19)
 const repo = process.env.GITHUB_REPOSITORY || 'crazyrabbit0/UserScripts'
 
 const files = readdirSync('.').filter((f) => f.endsWith('.user.js')).sort()
@@ -54,7 +56,7 @@ for (const file of changedSet) {
     if (prev) prevVersions.set(file, prev)
 }
 
-const { tag, title, body } = buildReleaseInfo({ scripts, changedSet, prevVersions, date, sha, repo })
+const { tag, title, body } = buildReleaseInfo({ scripts, changedSet, prevVersions, date, time, sha, repo })
 
 rmSync(OUT_DIR, { recursive: true, force: true })
 mkdirSync(OUT_DIR, { recursive: true })

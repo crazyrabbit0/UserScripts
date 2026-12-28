@@ -22,7 +22,7 @@ test('slugForScript produces stable lowercase hyphenated filenames', () => {
   assert.equal(slugForScript('YouTube Remove Important Notifications.user.js'), 'youtube-remove-important-notifications.user.js')
 })
 
-test('buildReleaseInfo creates date-sha tag, versioned title and asset table', () => {
+test('buildReleaseInfo creates time-ordered tag, versioned title and asset table', () => {
   const scripts = [
     { file: 'Ant1+ - Better Player.user.js', name: 'Ant1+ - Better Player', version: '2.15.5', slug: 'ant1-better-player.user.js' },
     { file: 'MEGA TV - Episode Navigation.user.js', name: 'MEGA TV - Episode Navigation', version: '1.4', slug: 'mega-tv-episode-navigation.user.js' },
@@ -32,14 +32,15 @@ test('buildReleaseInfo creates date-sha tag, versioned title and asset table', (
     changedSet: new Set(['Ant1+ - Better Player.user.js']),
     prevVersions: new Map([['Ant1+ - Better Player.user.js', '2.15.4']]),
     date: '2026-12-28',
+    time: '11:18:54',
     sha: '1234567abcdef',
   })
-  assert.equal(one.tag, '2026.12.28-1234567')
+  assert.equal(one.tag, '2026.12.28-t111854-1234567')
   assert.equal(one.title, '2026-12-28 — Ant1+ - Better Player 2.15.5')
   assert.match(one.body, /^### Updated\n\n- \*\*Ant1\+ - Better Player\*\* `2\.15\.4` → `2\.15\.5`\n\n/)
   assert.match(one.body, /\| Script \| Version \| Status \| Install \|\n\|---\|---\|---\|---\|/)
-  assert.match(one.body, /\| Ant1\+ - Better Player \| 2\.15\.5 \| Updated \| \[Install\]\(https:\/\/github\.com\/crazyrabbit0\/UserScripts\/releases\/download\/2026\.12\.28-1234567\/ant1-better-player\.user\.js\) \|/)
-  assert.match(one.body, /\| MEGA TV - Episode Navigation \| 1\.4 \| Unchanged \| \[Install\]\(https:\/\/github\.com\/crazyrabbit0\/UserScripts\/releases\/download\/2026\.12\.28-1234567\/mega-tv-episode-navigation\.user\.js\) \|/)
+  assert.match(one.body, /\| Ant1\+ - Better Player \| 2\.15\.5 \| Updated \| \[Install\]\(https:\/\/github\.com\/crazyrabbit0\/UserScripts\/releases\/download\/2026\.12\.28-t111854-1234567\/ant1-better-player\.user\.js\) \|/)
+  assert.match(one.body, /\| MEGA TV - Episode Navigation \| 1\.4 \| Unchanged \| \[Install\]\(https:\/\/github\.com\/crazyrabbit0\/UserScripts\/releases\/download\/2026\.12\.28-t111854-1234567\/mega-tv-episode-navigation\.user\.js\) \|/)
 
   const many = buildReleaseInfo({
     scripts: [...scripts,
@@ -49,10 +50,50 @@ test('buildReleaseInfo creates date-sha tag, versioned title and asset table', (
     changedSet: new Set(scripts.map((s) => s.file).concat(['A.user.js', 'B.user.js'])),
     prevVersions: new Map(),
     date: '2026-12-28',
+    time: '11:18:54',
     sha: 'abcdef0123456',
   })
   assert.equal(many.title, '2026-12-28 — 4 scripts updated')
   assert.match(many.body, /- \*\*Ant1\+ - Better Player\*\* `2\.15\.5`\n- \*\*MEGA TV - Episode Navigation\*\* `1\.4`\n- \*\*A\*\* `1\.0`\n- \*\*B\*\* `1\.0`\n/)
+})
+
+function compareSemver(a, b) {
+  const parse = (tag) => {
+    const m = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-([0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*))?$/.exec(tag)
+    assert.ok(m, `not valid SemVer: ${tag}`)
+    return { core: m.slice(1, 4).map(Number), pre: m[4] ? m[4].split('.') : [] }
+  }
+  const x = parse(a)
+  const y = parse(b)
+  for (let i = 0; i < 3; i++) {
+    if (x.core[i] !== y.core[i]) return x.core[i] - y.core[i]
+  }
+  if (!x.pre.length || !y.pre.length) return x.pre.length === y.pre.length ? 0 : x.pre.length ? -1 : 1
+  for (let i = 0; i < Math.max(x.pre.length, y.pre.length); i++) {
+    if (x.pre[i] === undefined) return -1
+    if (y.pre[i] === undefined) return 1
+    if (x.pre[i] === y.pre[i]) continue
+    const xNum = /^\d+$/.test(x.pre[i])
+    const yNum = /^\d+$/.test(y.pre[i])
+    if (xNum && yNum) return Number(x.pre[i]) - Number(y.pre[i])
+    if (xNum !== yNum) return xNum ? -1 : 1
+    return x.pre[i] < y.pre[i] ? -1 : 1
+  }
+  return 0
+}
+
+test('release tags sort newer above older same-day and string-only tags', () => {
+  const base = { scripts: [], changedSet: new Set(), prevVersions: new Map() }
+  const current = buildReleaseInfo({ ...base, date: '2026-12-28', time: '11:18:54', sha: '91cbfe7abcdef' }).tag
+  const later = buildReleaseInfo({ ...base, date: '2026-12-28', time: '11:45:00', sha: 'abcdef0123456' }).tag
+  const january = buildReleaseInfo({ ...base, date: '2027-01-05', time: '09:05:03', sha: 'abcdef0123456' }).tag
+  assert.equal(current, '2026.12.28-t111854-91cbfe7')
+  assert.equal(later, '2026.12.28-t114500-abcdef0')
+  assert.equal(january, '2027.1.5-t090503-abcdef0')
+  assert.ok(compareSemver(current, '2026.12.28-fad9cc9') > 0)
+  assert.ok(compareSemver(current, '2026.12.28-91cbfe7') > 0)
+  assert.ok(compareSemver(later, current) > 0)
+  assert.ok(compareSemver(january, later) > 0)
 })
 
 function runHeaderCheck(dir) {
