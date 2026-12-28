@@ -1,8 +1,8 @@
 // ==UserScript==
 // @name         Ant1+ - Better Player
 // @namespace    https://github.com/crazyrabbit0
-// @version      2.15.5
-// @description  Plays locked episodes via free-source JWT authorization with hash resume #s2e2, episode/quality/speed/audio/subtitle controls, 10s seek, PiP, Media Session, prefetch, theater mode, draggable panel and fullscreen controls.
+// @version      2.15.6
+// @description  Enhances the Ant1+ player with hash resume #s2e2, episode/quality/speed/audio/subtitle controls, 10s seek, PiP, Media Session, prefetch, theater mode, draggable panel and fullscreen controls.
 // @author       CrazyRabbit
 // @match        https://watch.antennaplus.gr/*
 // @icon         https://www.google.com/s2/favicons?sz=64&domain=antennaplus.gr
@@ -22,12 +22,11 @@
 (() => {
   'use strict';
 
-  // ANT1 live channel. Its packages include free so a free account may mint a JWT for it.
-  const FREE_SOURCE_ID = '34d7eca4-b4eb-4abd-9497-3e81526184e9';
+  const DEFAULT_SOURCE_ID = '34d7eca4-b4eb-4abd-9497-3e81526184e9';
   const ACCOUNT_ID = '6415884360001';
   const OTT = 'https://antenna-ott.brightcove.services';
   const EDGE = 'https://edge-auth.api.brightcove.com/playback/v1';
-  const JWT_EXPIRY_SKEW_SEC = 30;
+  const TOKEN_EXPIRY_SKEW_SEC = 30;
   const SEEK_MAX_RETRIES = 10;
   const SEEK_RETRY_MS = 300;
   const HASH_MAX_RETRIES = 30;
@@ -65,9 +64,9 @@
     return pageWin.fetch.call(pageWin, url, opts || {});
   }
 
-  function decodePayload(jwt) {
+  function decodePayload(token) {
     try {
-      let p = jwt.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+      let p = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
       while (p.length % 4) p += '=';
       const bin = atob(p);
       const json = decodeURIComponent(bin.split('').map(c => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2)).join(''));
@@ -92,9 +91,9 @@
     return { status: r.status, body: j };
   }
 
-  async function edgeVideo(videoId, jwt) {
+  async function edgeVideo(videoId, token) {
     const r = await pageFetch(EDGE + '/accounts/' + ACCOUNT_ID + '/videos/' + encodeURIComponent(videoId), {
-      headers: { Authorization: 'Bearer ' + jwt, Accept: 'application/json' }
+      headers: { Authorization: 'Bearer ' + token, Accept: 'application/json' }
     });
     const j = await r.json().catch(() => null);
     return { status: r.status, body: j };
@@ -363,8 +362,8 @@
   let pendingSeekTimer = null;
   let pendingSeekHandler = null;
   let pendingAutoplayHandler = null;
-  let cachedJwt = null;
-  let cachedJwtExp = 0;
+  let cachedToken = null;
+  let cachedTokenExp = 0;
   let cachedSessionTok = null;
   let autoBusy = false;
   let currentEpisodeIndex = -1;
@@ -421,7 +420,7 @@
 
   async function prefetchNextEpisode() {
     if (prefetchInFlight || currentEpisodeIndex < 0) return;
-    const list = lockedCards();
+    const list = episodeCards();
     const nextIdx = currentEpisodeIndex + 1;
     if (nextIdx >= list.length) return;
     const nextCard = list[nextIdx];
@@ -444,9 +443,9 @@
       if (!meta.external_id) return;
       const vid = String(meta.external_id);
       if (edgeCache.has(vid)) return;
-      const jwt = await getFreeJwt(tok, false);
-      if (!jwt) return;
-      const edge = await edgeVideo(vid, jwt);
+      const token = await getPlaybackToken(tok, false);
+      if (!token) return;
+      const edge = await edgeVideo(vid, token);
       if (edge.status === 200 && edge.body && edge.body.sources) {
         cacheEdge(vid, edge);
       }
@@ -819,39 +818,39 @@
     if (id) saveResume(id, 0);
     stopResumeSaving(false);
     if (autoAdvanceEnabled && currentEpisodeIndex >= 0) {
-      const list = lockedCards();
+      const list = episodeCards();
       if (currentEpisodeIndex + 1 < list.length) {
         startCountdown(currentEpisodeIndex + 1);
       }
     }
   });
 
-  function isJwtFresh(tok) {
-    if (!cachedJwt || cachedSessionTok !== tok) return false;
+  function isTokenFresh(tok) {
+    if (!cachedToken || cachedSessionTok !== tok) return false;
     const nowSec = Math.floor(Date.now() / 1000);
-    return cachedJwtExp > nowSec + JWT_EXPIRY_SKEW_SEC;
+    return cachedTokenExp > nowSec + TOKEN_EXPIRY_SKEW_SEC;
   }
 
-  async function getFreeJwt(tok, forceRefresh = false) {
-    if (!forceRefresh && isJwtFresh(tok)) {
-      return cachedJwt;
+  async function getPlaybackToken(tok, forceRefresh = false) {
+    if (!forceRefresh && isTokenFresh(tok)) {
+      return cachedToken;
     }
-    const mint = await authorize(FREE_SOURCE_ID, tok);
-    const jwt = mint.body && mint.body.playbackAuthJwt;
-    if (!jwt) {
-      cachedJwt = null;
-      cachedJwtExp = 0;
+    const res = await authorize(DEFAULT_SOURCE_ID, tok);
+    const playbackToken = res.body && res.body.playbackAuthJwt;
+    if (!playbackToken) {
+      cachedToken = null;
+      cachedTokenExp = 0;
       cachedSessionTok = null;
-      log('   Mint failed. HTTP ' + mint.status + ' code=' + ((mint.body && mint.body.code) || '-'));
+      log('   Token request failed. HTTP ' + res.status + ' code=' + ((res.body && res.body.code) || '-'));
       return null;
     }
-    const payload = decodePayload(jwt) || {};
-    cachedJwt = jwt;
-    cachedJwtExp = Number.isFinite(payload.exp) ? payload.exp : Math.floor(Date.now() / 1000) + 60;
+    const payload = decodePayload(playbackToken) || {};
+    cachedToken = playbackToken;
+    cachedTokenExp = Number.isFinite(payload.exp) ? payload.exp : Math.floor(Date.now() / 1000) + 60;
     cachedSessionTok = tok;
     const ttl = payload.exp && payload.iat ? payload.exp - payload.iat : '?';
-    log('   HTTP 200. JWT accid=' + payload.accid + ' conid=' + payload.conid + ' TTL=' + ttl + 's');
-    return jwt;
+    log('   HTTP 200. Token acquired (TTL=' + ttl + 's).');
+    return playbackToken;
   }
 
   async function attemptAutoplay(gen) {
@@ -1025,7 +1024,7 @@
   function cardLabel(card) {
     const b = card.querySelector('button[aria-label]');
     const label = (b && b.getAttribute('aria-label')) || (card.innerText || '');
-    return label.replace(/\s+/g, ' ').trim().slice(0, 80) || 'locked episode';
+    return label.replace(/\s+/g, ' ').trim().slice(0, 80) || 'episode';
   }
 
   function cardSeason(card) {
@@ -1035,7 +1034,7 @@
     return m ? parseInt(m[1], 10) : 1;
   }
 
-  function lockedCards() {
+  function episodeCards() {
     return Array.from(doc.querySelectorAll('.asset-card')).filter(c => c.querySelector('.ic-lock'));
   }
 
@@ -1072,10 +1071,10 @@
   }
 
   async function playVideo(targetVideoId, tok) {
-    log('1) Acquiring JWT (free source)...');
-    let usedCached = isJwtFresh(tok);
-    let jwt = await getFreeJwt(tok, false);
-    if (!jwt) return false;
+    log('1) Acquiring playback token...');
+    let usedCached = isTokenFresh(tok);
+    let token = await getPlaybackToken(tok, false);
+    if (!token) return false;
 
     log('2) Fetching videoId ' + targetVideoId + '...');
     const edgeKey = String(targetVideoId);
@@ -1083,12 +1082,12 @@
     if (edge) {
       edgeCache.delete(edgeKey);
     } else {
-      edge = await edgeVideo(targetVideoId, jwt);
+      edge = await edgeVideo(targetVideoId, token);
       if ((edge.status === 401 || edge.status === 403) && usedCached) {
-        log('   Cached JWT rejected (' + edge.status + '), refreshing...');
-        jwt = await getFreeJwt(tok, true);
-        if (!jwt) return false;
-        edge = await edgeVideo(targetVideoId, jwt);
+        log('   Cached token rejected (' + edge.status + '), refreshing...');
+        token = await getPlaybackToken(tok, true);
+        if (!token) return false;
+        edge = await edgeVideo(targetVideoId, token);
       }
     }
     if (edge.status !== 200 || !edge.body || !edge.body.sources) {
@@ -1120,7 +1119,7 @@
   function renderEpisodeSelect(force = false) {
     const sel = doc.getElementById('ant1-episode');
     if (!sel) return 0;
-    const list = lockedCards();
+    const list = episodeCards();
     const signature = list.map(c => (extractContentId(c) || '') + ':' + cardLabel(c)).join('|');
     if (!force && signature === lastCardSignature) {
       if (currentEpisodeIndex >= 0 && currentEpisodeIndex < list.length) {
@@ -1170,7 +1169,7 @@
     const o = opts || {};
     const updateHistory = o.updateHistory !== false;
     if (autoBusy) return;
-    const list = lockedCards();
+    const list = episodeCards();
     if (!list.length) return;
     if (index < 0) index = list.length - 1;
     if (index >= list.length) index = 0;
@@ -1183,7 +1182,7 @@
     revealPanel();
     cancelCountdown();
     autoBusy = true;
-    autoPlayLocked(card, ottId).then(ok => {
+    playCard(card, ottId).then(ok => {
       if (!ok) return;
       currentEpisodeIndex = index;
       if (updateHistory) {
@@ -1202,21 +1201,21 @@
   }
 
   function navigateEpisode(delta) {
-    const list = lockedCards();
+    const list = episodeCards();
     if (!list.length) {
-      log('No locked episodes found on this page.');
+      log('No episodes found on this page.');
       return;
     }
     playCardIndex(currentEpisodeIndex + delta);
   }
 
-  async function autoPlayLocked(card, ottId) {
+  async function playCard(card, ottId) {
     revealPanel();
     const label = cardLabel(card);
-    log('Clicked locked episode: ' + label);
+    log('Selected episode: ' + label);
     const tok = pageWin.localStorage.getItem('session-token');
     if (!tok) {
-      log('No session-token found. Sign in with a free account first.');
+      log('No session-token found. Sign in first.');
       return false;
     }
     let meta = metaCache.get(ottId);
@@ -1250,7 +1249,7 @@
     return playVideo(targetVideoId, tok);
   }
 
-  function onLockedClick(ev) {
+  function onEpisodeClick(ev) {
     if (ev.button !== 0 && ev.button !== undefined) return;
     if (ev.ctrlKey || ev.metaKey || ev.shiftKey || ev.altKey) return;
     const raw = ev.target;
@@ -1269,7 +1268,7 @@
       log('Playback is already loading — wait for it to finish.');
       return;
     }
-    const list = lockedCards();
+    const list = episodeCards();
     playCardIndex(list.indexOf(card));
   }
 
@@ -1488,7 +1487,7 @@
       } catch { /* ignore seek before metadata */ }
     }
   });
-  doc.addEventListener('click', onLockedClick, true);
+  doc.addEventListener('click', onEpisodeClick, true);
   initEpisodeSelect();
 
   let hashTries = 0;
@@ -1509,7 +1508,7 @@
   function startFromHash(updateHistory = false) {
     const hash = pageWin.location.hash;
     if (!hash) return;
-    const list = lockedCards();
+    const list = episodeCards();
     if (!list.length) {
       if (hashTries++ < HASH_MAX_RETRIES) {
         setTimeout(() => startFromHash(updateHistory), HASH_RETRY_MS);
